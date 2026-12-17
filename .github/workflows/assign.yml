@@ -1,0 +1,85 @@
+name: Issue Self-Assign
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: assign-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  assign:
+    name: Assign Issue
+    runs-on: ubuntu-latest
+    # Run only if:
+    # 1. The comment is on an issue (not a pull request)
+    # 2. The issue is open
+    # 3. The commenter is not a bot
+    # 4. The comment starts with /assign (case-insensitive)
+    if: >
+      !github.event.issue.pull_request &&
+      github.event.issue.state == 'open' &&
+      github.event.comment.user.type != 'Bot' &&
+      startsWith(github.event.comment.body, '/assign')
+
+    steps:
+      - name: Assign commenter or point to other issues
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const commenter = context.payload.comment.user.login;
+            const body = context.payload.comment.body.trim().toLowerCase();
+
+            // Only react to the exact /assign command
+            if (body.split(/\s+/)[0] !== '/assign') {
+              return;
+            }
+
+            // Fetch the latest issue state in case it changed after the comment was made
+            const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number });
+            const assignees = issue.assignees.map((a) => a.login);
+            const openIssuesUrl = `https://github.com/${owner}/${repo}/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee`;
+
+            if (assignees.some((a) => a.toLowerCase() === commenter.toLowerCase())) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number,
+                body: `@${commenter} this issue is already assigned to you. Happy contributing!`,
+              });
+              return;
+            }
+
+            if (assignees.length > 0) {
+              const current = assignees.map((a) => `@${a}`).join(', ');
+              await github.rest.issues.createComment({
+                owner, repo, issue_number,
+                body: [
+                  `Hi @${commenter}, this issue is already assigned to ${current}.`,
+                  '',
+                  `Please take a look at the other [open issues](${openIssuesUrl}) that are not assigned yet, and comment \`/assign\` on one you would like to work on.`,
+                ].join('\n'),
+              });
+              return;
+            }
+
+            const { data: updated } = await github.rest.issues.addAssignees({
+              owner, repo, issue_number,
+              assignees: [commenter],
+            });
+
+            const assigned = updated.assignees.some(
+              (a) => a.login.toLowerCase() === commenter.toLowerCase()
+            );
+
+            await github.rest.issues.createComment({
+              owner, repo, issue_number,
+              body: assigned
+                ? `@${commenter} this issue has been assigned to you. Happy contributing!`
+                : `@${commenter} the issue could not be assigned to you automatically. A maintainer will assign it shortly.`,
+            });
