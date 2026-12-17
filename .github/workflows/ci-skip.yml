@@ -1,0 +1,48 @@
+name: CI
+
+# -----------------------------------------------------------------------------
+# "Skip CI" companion workflow.
+#
+# This repo is primarily an event directory: most PRs only touch event data or
+# docs (data/events.json, *.md, .github/**) and do not need the full Next.js
+# lint/build CI to run.
+#
+# This workflow lets those PRs skip CI while STILL keeping the branch mergeable
+# when the real CI check is marked "required" in branch protection.
+#
+# How it works (standard GitHub pattern):
+#   - The real CI workflow should run on CODE changes and IGNORE the trivial
+#     paths below, e.g.:
+#
+#         on:
+#           pull_request:
+#             paths-ignore:
+#               - 'data/events.json'
+#               - '**/*.md'
+#               - '.github/**'
+#
+#   - This workflow runs ONLY on those trivial paths and reports success.
+#   - Because the job name here (`build`) matches the real CI job name, the
+#     required status check is satisfied either way, so a required check never
+#     gets stuck "Expected — Waiting for status" on a data/docs-only PR.
+#
+# To adopt: rename the job below (`build`) to match the job name of your real
+# CI workflow, and make sure that workflow has the matching `paths-ignore`.
+# -----------------------------------------------------------------------------
+
+on:
+  pull_request:
+    paths:
+      - 'data/events.json'
+      - '**/*.md'
+      - '.github/**'
+
+jobs:
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Skip CI for data/docs-only changes
+        run: |
+          echo "Only event data and/or documentation changed."
+          echo "No lint/build is required for this PR — reporting success."
