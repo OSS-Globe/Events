@@ -19,15 +19,24 @@ jobs:
     # 1. The comment is on an issue (not a pull request)
     # 2. The issue is open
     # 3. The commenter is not a bot
-    # 4. The comment starts with /assign (case-insensitive)
+    # 4. The comment may be asking for the issue (contains is case-insensitive)
     if: >
       !github.event.issue.pull_request &&
       github.event.issue.state == 'open' &&
       github.event.comment.user.type != 'Bot' &&
-      startsWith(github.event.comment.body, '/assign')
+      (
+        contains(github.event.comment.body, 'assign') ||
+        contains(github.event.comment.body, 'work') ||
+        contains(github.event.comment.body, 'take') ||
+        contains(github.event.comment.body, 'pick') ||
+        contains(github.event.comment.body, 'handle') ||
+        contains(github.event.comment.body, 'try') ||
+        contains(github.event.comment.body, 'contribut') ||
+        contains(github.event.comment.body, 'interested')
+      )
 
     steps:
-      - name: Assign commenter or point to other issues
+      - name: Assign commenter or explain how to claim the issue
         uses: actions/github-script@v7
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
@@ -35,36 +44,66 @@ jobs:
             const { owner, repo } = context.repo;
             const issue_number = context.issue.number;
             const commenter = context.payload.comment.user.login;
-            const body = context.payload.comment.body.trim().toLowerCase();
+            const body = context.payload.comment.body.trim().toLowerCase().replace(/[‘’]/g, "'");
+            const isMaintainer = ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(
+              context.payload.comment.author_association
+            );
+            const openIssuesUrl = `https://github.com/${owner}/${repo}/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee`;
 
-            // Only react to the exact /assign command
-            if (body.split(/\s+/)[0] !== '/assign') {
+            const comment = (text) =>
+              github.rest.issues.createComment({ owner, repo, issue_number, body: text });
+
+            // /assign as the first word of any line counts as the command
+            const isCommand = body
+              .split('\n')
+              .some((line) => line.trim().split(/\s+/)[0] === '/assign');
+
+            // Plain-language requests to be assigned or to work on the issue
+            // (maintainers are skipped so their replies to contributors do not trigger a hint)
+            const action = String.raw`(work\s+on|take|pick|handle|try|contribute|get\s+assigned|be\s+assigned)`;
+            const requestPatterns = [
+              /\bassign\s+(?:(?:this|it|the)\s+(?:issue\s+)?)?(?:to\s+)?me\b/,
+              new RegExp(String.raw`\b(can|could|may)\s+i\s+(please\s+)?${action}\b`),
+              new RegExp(String.raw`\bi\s*('d|would)\s+(like|love)\s+to\s+${action}\b`),
+              new RegExp(String.raw`\bi\s+(want|wish)\s+to\s+${action}\b`),
+              /\bi('m|\s+am)\s+interested\s+in\s+(working|taking|contributing)\b/,
+              /\blet\s+me\s+(work\s+on|take|pick|handle)\b/,
+            ];
+            const isRequest =
+              !isCommand && !isMaintainer && requestPatterns.some((re) => re.test(body));
+
+            if (!isCommand && !isRequest) {
               return;
             }
 
             // Fetch the latest issue state in case it changed after the comment was made
             const { data: issue } = await github.rest.issues.get({ owner, repo, issue_number });
             const assignees = issue.assignees.map((a) => a.login);
-            const openIssuesUrl = `https://github.com/${owner}/${repo}/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee`;
+            const isMine = assignees.some((a) => a.toLowerCase() === commenter.toLowerCase());
+            const current = assignees.map((a) => `@${a}`).join(', ');
 
-            if (assignees.some((a) => a.toLowerCase() === commenter.toLowerCase())) {
-              await github.rest.issues.createComment({
-                owner, repo, issue_number,
-                body: `@${commenter} this issue is already assigned to you. Happy contributing!`,
-              });
+            if (isMine) {
+              if (isCommand) {
+                await comment(`@${commenter} this issue is already assigned to you. Happy contributing!`);
+              }
               return;
             }
 
             if (assignees.length > 0) {
-              const current = assignees.map((a) => `@${a}`).join(', ');
-              await github.rest.issues.createComment({
-                owner, repo, issue_number,
-                body: [
-                  `Hi @${commenter}, this issue is already assigned to ${current}.`,
-                  '',
-                  `Please take a look at the other [open issues](${openIssuesUrl}) that are not assigned yet, and comment \`/assign\` on one you would like to work on.`,
-                ].join('\n'),
-              });
+              await comment([
+                `Hi @${commenter}, this issue is already assigned to ${current}.`,
+                '',
+                `Please take a look at the other [open issues](${openIssuesUrl}) that are not assigned yet, and comment \`/assign\` on one you would like to work on.`,
+              ].join('\n'));
+              return;
+            }
+
+            if (isRequest) {
+              await comment([
+                `Hi @${commenter}, thanks for your interest in this issue!`,
+                '',
+                'To get it assigned to you, comment `/assign` (on its own) and the bot will assign it to you right away.',
+              ].join('\n'));
               return;
             }
 
@@ -77,9 +116,8 @@ jobs:
               (a) => a.login.toLowerCase() === commenter.toLowerCase()
             );
 
-            await github.rest.issues.createComment({
-              owner, repo, issue_number,
-              body: assigned
+            await comment(
+              assigned
                 ? `@${commenter} this issue has been assigned to you. Happy contributing!`
-                : `@${commenter} the issue could not be assigned to you automatically. A maintainer will assign it shortly.`,
-            });
+                : `@${commenter} the issue could not be assigned to you automatically. A maintainer will assign it shortly.`
+            );
