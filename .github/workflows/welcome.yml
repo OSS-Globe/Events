@@ -1,0 +1,98 @@
+name: Welcome & Congratulate Contributors
+
+# Posts a friendly comment that points people to Discord:
+#   - when someone opens their FIRST issue or pull request  -> welcome
+#   - when someone's FIRST pull request gets merged          -> congrats
+#
+# Notes:
+#   - Uses `pull_request_target` so comments also work on PRs from forks
+#     (a plain `pull_request` event gives fork PRs a read-only token).
+#     This workflow never checks out or runs PR code — it only reads event
+#     metadata and calls the API — so `pull_request_target` is safe here.
+#   - "First time" is detected via the search API; the <= 1 threshold also
+#     covers the brief delay before a brand-new item is indexed.
+#   - Edit DISCORD_INVITE below to your permanent (non-expiring) invite link.
+#   - Because of how `pull_request_target` works, this only runs once it is
+#     merged into the default branch — it will not run on the PR that adds it.
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened, closed]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  welcome:
+    name: Welcome first-time contributor
+    if: github.event.action == 'opened'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const DISCORD_INVITE = "https://discord.com/invite/n9vWvcSfzt";
+
+            const isPR = context.eventName === "pull_request_target";
+            const item = isPR ? context.payload.pull_request : context.payload.issue;
+            const author = item.user.login;
+
+            // Don't greet bots.
+            if (author.endsWith("[bot]")) return;
+
+            const { owner, repo } = context.repo;
+            const type = isPR ? "pr" : "issue";
+            const { data: search } = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${owner}/${repo} type:${type} author:${author}`,
+            });
+
+            // First one (<= 1 also covers indexing lag for a brand-new item).
+            if (search.total_count > 1) return;
+
+            const body = isPR
+              ? `👋 Welcome, @${author}, and thank you for opening your **first pull request** in OSS Events!\n\n` +
+                `A maintainer will review it soon. While you wait, come say hi and meet the community on Discord — we'd love to have you: ${DISCORD_INVITE} 💬`
+              : `👋 Thanks for opening your **first issue**, @${author}! We'll take a look shortly.\n\n` +
+                `Want to chat about it or get help getting started? Join us on Discord: ${DISCORD_INVITE} 💬`;
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: item.number,
+              body,
+            });
+
+  congrats:
+    name: Congratulate on first merged PR
+    if: github.event.action == 'closed' && github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const DISCORD_INVITE = "https://discord.com/invite/n9vWvcSfzt";
+
+            const pr = context.payload.pull_request;
+            const author = pr.user.login;
+            if (author.endsWith("[bot]")) return;
+
+            const { owner, repo } = context.repo;
+            const { data: search } = await github.rest.search.issuesAndPullRequests({
+              q: `repo:${owner}/${repo} type:pr is:merged author:${author}`,
+            });
+
+            // Only celebrate the first merged PR.
+            if (search.total_count > 1) return;
+
+            await github.rest.issues.createComment({
+              owner,
+              repo,
+              issue_number: pr.number,
+              body:
+                `🎉 Congratulations, @${author} — your **first pull request just got merged**, ` +
+                `which officially makes you an OSS Events contributor! Thank you for making the project better. 🙌\n\n` +
+                `Come celebrate with the rest of the community on Discord: ${DISCORD_INVITE} 💬`,
+            });
