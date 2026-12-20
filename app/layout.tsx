@@ -21,10 +21,35 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://oss-events.vercel.app"),
   title: "OSS Events - Discover the open-source world",
-  description: "A community-maintained platform for discovering open-source conferences, summits, and meetups around the world.",
+  description:
+    "A community-maintained platform for discovering open-source conferences, summits, and meetups around the world.",
+  openGraph: {
+    title: "OSS Events - Discover the open-source world",
+    description:
+      "Discover open-source conferences, summits, hackathons, and meetups around the world.",
+    url: "https://oss-events.vercel.app",
+    siteName: "OSS Events",
+    images: [
+      {
+        url: "/opengraph-image.png",
+        width: 1200,
+        height: 630,
+        alt: "OSS Events - Discover the open-source world",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "OSS Events - Discover the open-source world",
+    description:
+      "Discover open-source conferences, summits, hackathons, and meetups around the world.",
+    images: ["/opengraph-image.png"],
+  },
 };
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -42,9 +67,25 @@ export default function RootLayout({
         </main>
         <footer className="mt-16 border-t border-surface-highlight/75">
           <div className="site-container flex flex-col gap-4 py-7 text-sm text-secondary sm:flex-row sm:items-center sm:justify-between">
-            <p>OSS Events is a community-maintained project by <a href="https://github.com/OSS-Globe" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary transition-colors hover:text-accent-blue">OSS Globe</a>.</p>
-            <a href="https://github.com/OSS-Globe/events" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-secondary transition-colors hover:text-accent-green">
-              Source on GitHub <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+            <p>
+              OSS Events is a community-maintained project by{" "}
+              <a
+                href="https://github.com/OSS-Globe"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-primary transition-colors hover:text-accent-blue"
+              >
+                OSS Globe
+              </a>.
+            </p>
+            <a
+              href="https://github.com/OSS-Globe/events"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-secondary transition-colors hover:text-accent-green"
+            >
+              Source on GitHub{" "}
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
         </footer>

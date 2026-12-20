@@ -23,7 +23,7 @@ export default function NotFound() {
 
           <p className="mx-auto mt-4 max-w-md text-base leading-7 text-secondary">
             Looks like this page has wandered off the map.
-            The page you are looking for doesn't exist or
+            The page you are looking for doesn&apos;t exist or
             may have been moved.
           </p>
 
