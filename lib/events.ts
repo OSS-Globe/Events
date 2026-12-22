@@ -66,21 +66,4 @@ export function getAllTags(): string[] {
   return Array.from(tags).sort();
 }
 
-export function formatEventDate(startDate: string | null, endDate: string | null): string {
-  if (!startDate) return "Dates TBA";
-  
-  const start = new Date(startDate);
-  const end = endDate ? new Date(endDate) : start;
-  
-  const options: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' };
-  
-  if (startDate === endDate || !endDate) {
-    return start.toLocaleDateString('en-US', options);
-  }
-  
-  if (start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear()) {
-    return `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}–${end.getDate()}, ${start.getFullYear()}`;
-  }
-  
-  return `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', options)}`;
-}
+export { formatEventDate } from './format-event-date';
