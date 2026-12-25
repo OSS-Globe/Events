@@ -1,4 +1,5 @@
 import eventsData from '../data/events.json';
+import { isEventPast } from './event-status';
 
 export interface OSSEvent {
   id: string;
@@ -36,9 +37,8 @@ export function getEventById(id: string): OSSEvent | undefined {
 }
 
 export function getUpcomingEvents(): OSSEvent[] {
-  const today = new Date().toISOString().split('T')[0];
   return getAllEvents()
-    .filter(e => e.startDate && e.startDate >= today)
+    .filter(e => e.startDate && !isEventPast(e))
     .sort((a, b) => (a.startDate! > b.startDate! ? 1 : -1));
 }
 
