@@ -61,7 +61,7 @@ To add a new event, append a new JSON object to the array in `data/events.json`.
 If you want to preview your added events on the 3D globe, or if you want to contribute code to the Next.js website, you will need to run the project locally.
 
 ### Prerequisites
-- Node.js (v18.17 or higher)
+- Node.js (^18.18.0, ^19.8.0, or >= 20.0.0)
 - npm, pnpm, or yarn
 - Git
 
