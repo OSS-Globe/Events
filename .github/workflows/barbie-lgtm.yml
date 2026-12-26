@@ -14,11 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     # Run only if:
     # 1. It is a comment on a pull request
-    # 2. The author of the comment is Barbie (barbierajput378-pixel)
+    # 2. The author of the comment is Barbie (BarbieRajput)
     # 3. The comment starts with /LGTM (case-insensitive)
     if: >
       github.event.issue.pull_request &&
-      github.event.comment.user.login == 'barbierajput378-pixel' &&
+      github.event.comment.user.login == 'BarbieRajput' &&
       startsWith(github.event.comment.body, '/lgtm')
 
     steps:
