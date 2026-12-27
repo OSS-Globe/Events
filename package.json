@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build --turbopack",
     "start": "next start",
-    "test": "node --test lib/format-event-date.test.ts",
+    "test": "node --test lib/format-event-date.test.ts lib/event-status.test.ts",
     "lint": "eslint"
   },
   "dependencies": {

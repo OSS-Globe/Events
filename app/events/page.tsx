@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, Filter, Search, SlidersHorizontal } from "lucide-react";
 import EventCard from "@/components/EventCard";
 import { getAllEvents } from "@/lib/events";
+import { isEventPast } from "@/lib/event-status";
 
 export default function EventsPage() {
   const allEvents = getAllEvents();
@@ -14,7 +15,7 @@ export default function EventsPage() {
   const filteredEvents = allEvents.filter((event) => {
     if (search && !event.name.toLowerCase().includes(search.toLowerCase()) && !event.description.toLowerCase().includes(search.toLowerCase())) return false;
     if (filterType !== "all" && event.type !== filterType) return false;
-    if (!showPast && event.startDate && new Date(event.startDate) < new Date()) return false;
+    if (!showPast && isEventPast(event)) return false;
     return true;
   }).sort((a, b) => {
     if (!a.startDate) return 1;
