@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChevronDown, Filter, Search, SlidersHorizontal } from "lucide-react";
 import EventCard from "@/components/EventCard";
 import { getAllEvents } from "@/lib/events";
+import { isEventPast } from "@/lib/event-status";
 
 export default function EventsPage() {
   const allEvents = getAllEvents();
@@ -61,6 +62,7 @@ export default function EventsPage() {
               <option value="forum">Forum</option>
               <option value="community-day">Community Day</option>
               <option value="member-meeting">Member Meeting</option>
+              <option value="themed-week">Themed Week</option>
             </select>
             <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary" aria-hidden="true" />
           </div>
