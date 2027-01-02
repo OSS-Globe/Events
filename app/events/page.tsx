@@ -11,11 +11,13 @@ export default function EventsPage() {
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<string>("all");
   const [showPast, setShowPast] = useState(false);
+  const [cfpOpen, setCfpOpen] = useState(false);
 
   const filteredEvents = allEvents.filter((event) => {
     if (search && !event.name.toLowerCase().includes(search.toLowerCase()) && !event.description.toLowerCase().includes(search.toLowerCase())) return false;
     if (filterType !== "all" && event.type !== filterType) return false;
-    if (!showPast && isEventPast(event)) return false;
+    if (cfpOpen && event.cfp.status !== "open") return false;
+    if (!showPast && event.startDate && new Date(event.startDate) < new Date()) return false;
     return true;
   }).sort((a, b) => {
     if (!a.startDate) return 1;
@@ -32,7 +34,7 @@ export default function EventsPage() {
       </section>
 
       <section className="mt-10 border-y border-surface-highlight/80 py-4 sm:mt-12 sm:py-5">
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_210px_auto] lg:items-center">
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_210px_auto_auto] lg:items-center">
           <div className="group flex min-w-0 items-center gap-3 border border-surface-highlight bg-surface/35 px-3 transition-colors focus-within:border-accent-blue">
             <Search className="h-4 w-4 shrink-0 text-tertiary group-focus-within:text-accent-blue" aria-hidden="true" />
             <label className="sr-only" htmlFor="event-search">Search events</label>
@@ -74,6 +76,16 @@ export default function EventsPage() {
             />
             Include past events
           </label>
+
+          <label className="flex min-h-11 cursor-pointer items-center gap-2 border border-transparent px-2 text-sm font-semibold text-secondary transition-colors hover:text-primary">
+            <input
+              type="checkbox"
+              checked={cfpOpen}
+              onChange={(event) => setCfpOpen(event.target.checked)}
+              className="h-4 w-4 border-surface-highlight bg-surface text-accent-blue accent-accent-blue"
+            />
+            CFP open
+          </label>
         </div>
       </section>
 
@@ -91,7 +103,7 @@ export default function EventsPage() {
           <Filter className="mx-auto h-7 w-7 text-tertiary" aria-hidden="true" />
           <h2 className="mt-4 text-xl font-bold text-primary">No events match this view.</h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-secondary">Try a different phrase or broaden the event type and date filters.</p>
-          <button onClick={() => { setSearch(""); setFilterType("all"); setShowPast(true); }} className="mt-5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-accent-blue transition-colors hover:text-primary">
+          <button onClick={() => { setSearch(""); setFilterType("all"); setShowPast(true); setCfpOpen(false); }} className="mt-5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-accent-blue transition-colors hover:text-primary">
             Clear all filters
           </button>
         </div>
