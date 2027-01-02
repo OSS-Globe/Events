@@ -52,7 +52,16 @@ To add a new event, append a new JSON object to the array in `data/events.json`.
 }
 ```
 
-*Note: For fully online events, you can set `country`, `lat`, and `lng` to `null`.*
+### 3. Allowed Values
+
+| Field | Allowed values |
+| --- | --- |
+| `type` | `conference`, `summit`, `forum`, `community-day`, `member-meeting`, `themed-week` |
+| `cfp.status` | `open`, `closed`, `none`, `tba`, `unknown` |
+| `cfp.closesOn` | Optional, e.g. `"Oct 18, 2026"` |
+| `online` / `hybrid` | `true` or `false`. In person: both `false`. Online only: `online: true`. In person with virtual attendance: `hybrid: true` |
+
+**Online-only events:** set `city` to `"Virtual"`, and `country`, `lat` and `lng` to `null`.
 
 ---
 
