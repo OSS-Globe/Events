@@ -30,8 +30,8 @@
   {
     "id": "lf-energy-summit-europe-2026",
     "name": "LF Energy Summit Europe",
-    "description": "An in-person Linux Foundation open-source community event in Berlin.",
-    "placeholderDescription": true,
+    "description": "A summit bringing together utilities, grid operators, vendors, policymakers, researchers and practitioners to show how open source is used to build production-grade digital infrastructure for energy systems.",
+    "placeholderDescription": false,
     "type": "summit",
     "startDate": "2026-09-15",
     "endDate": "2026-09-16",
@@ -52,7 +52,7 @@
     "cfp": {
       "status": "closed"
     },
-    "lastUpdated": "2026-09-12"
+    "lastUpdated": "2026-12-26"
   },
   {
     "id": "xen-summit-2026",
@@ -1976,8 +1976,8 @@
   {
     "id": "open-sovereign-ai-cloud-day-europe-2027",
     "name": "Open Sovereign AI + Cloud Day Europe",
-    "description": "An in-person Linux Foundation open-source community event in Barcelona.",
-    "placeholderDescription": true,
+    "description": "A day for cloud native practitioners, maintainers and public and private sector stakeholders to explore how open source technologies enable digital sovereignty, through case studies, technical deep dives and community discussions.",
+    "placeholderDescription": false,
     "type": "community-day",
     "startDate": "2027-03-15",
     "endDate": "2027-03-15",
@@ -2000,7 +2000,7 @@
       "status": "open",
       "closesOn": "Oct 18, 2026"
     },
-    "lastUpdated": "2026-09-12"
+    "lastUpdated": "2026-12-26"
   },
   {
     "id": "opentofu-day-europe-2027",
@@ -2226,8 +2226,8 @@
   {
     "id": "lf-energy-summit-europe-2027",
     "name": "LF Energy Summit Europe 2027",
-    "description": "An in-person Linux Foundation open-source community event in Amsterdam.",
-    "placeholderDescription": true,
+    "description": "The 2027 edition of LF Energy Summit Europe, focused on open source for energy systems, taking place in Amsterdam on 29-30 September.",
+    "placeholderDescription": false,
     "type": "summit",
     "startDate": "2027-09-29",
     "endDate": "2027-09-30",
@@ -2248,7 +2248,7 @@
     "cfp": {
       "status": "tba"
     },
-    "lastUpdated": "2026-09-12"
+    "lastUpdated": "2026-12-26"
   },
   {
     "id": "pytorch-conference-2027",
